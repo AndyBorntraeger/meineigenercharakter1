@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bruce Wayne / Batman – Spielerboard</title>
+<meta name="theme-color" content="#120c06">
+<style>
+:root{--bg:#120c06;--bg2:#1b1209;--panel:#24180c;--line:#6b4f1f;--accent:#e0b24a;--text:#f3ead8;--muted:#b9a98a;--fist:#b8352a;--bat:#2a78bd;--gadget:#6d737b;--good:#5fbf6a;--bad:#e05a4a}
+body.batman{--bg:#06111d;--bg2:#0a1828;--panel:#0d2033;--line:#2f6a99;--accent:#5fb4ff;--text:#e6f0fa;--muted:#8fa9c2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;transition:background .4s}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:10px 10px 80px}
+header.hero{position:relative;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:linear-gradient(120deg,rgba(0,0,0,.55),rgba(0,0,0,.15)),var(--heroimg,none) center/cover,var(--panel);overflow:hidden}
+.hero h1{margin:0;font-size:28px;letter-spacing:1px;text-transform:uppercase}
+.hero .sub{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.hero .turn{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:13px}
+.pill.warn{border-color:var(--accent);color:var(--accent)}
+nav.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+nav.tabs button{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);white-space:nowrap}
+nav.tabs button.on{background:var(--accent);color:#111;font-weight:700;border-color:var(--accent)}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;margin:10px 0}
+.panel h2{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.stat .v{font-size:26px;font-weight:800;margin:2px 0}
+.stat .v small{font-size:13px;color:var(--muted);font-weight:400}
+.stat.opp{border-style:dashed}
+.adj{display:flex;gap:4px;justify-content:center}
+.adj button{width:34px;height:28px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.dots{display:flex;gap:4px;justify-content:center;margin:4px 0}
+.dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--accent)}
+.dot.on{background:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+.btn.primary{background:var(--accent);color:#111;font-weight:700;border-color:var(--accent)}
+.btn.big{font-size:17px;padding:14px 18px;flex:1}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.die{width:58px;height:58px;border-radius:12px;border:2px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .15s}
+.die .ico{font-size:24px;line-height:1}
+.die .num{font-size:12px;opacity:.85;margin-top:2px}
+.die.fist{background:var(--fist)}.die.bat{background:var(--bat)}.die.gadget{background:var(--gadget)}
+.die.held{outline:3px solid var(--accent);outline-offset:2px;transform:translateY(-3px)}
+.die.held::after{content:"gehalten";position:absolute;bottom:-17px;font-size:10px;color:var(--accent)}
+.die.blank{background:#333;opacity:.5}
+.die.roll{animation:spin .35s ease}
+@keyframes spin{0%{transform:rotate(-25deg) scale(.8)}100%{transform:none}}
+.hint{color:var(--muted);font-size:13px;margin:6px 0}
+.abil{display:grid;gap:8px}
+.ab{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
+.ab.match{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ab .n{width:30px;height:30px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid var(--line)}
+.ab .t{font-weight:700}
+.ab .t .lv{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--accent);color:#111;margin-left:6px;vertical-align:middle}
+.ab .x{font-size:13px;color:var(--muted);margin-top:3px}
+.combo{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+.sym{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:12px}
+.sym.fist{background:var(--fist)}.sym.bat{background:var(--bat)}.sym.gadget{background:var(--gadget)}
+.sym.txt{width:auto;padding:0 6px;background:#444;font-size:11px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.card .nm{font-weight:700}
+.card .cost{font-size:12px;padding:2px 7px;border-radius:7px;background:var(--accent);color:#111;font-weight:700;white-space:nowrap}
+.card .meta{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.card .tx{font-size:13px;flex:1}
+.card .row .btn{padding:6px 10px;font-size:13px;flex:1}
+.card.blocked{opacity:.6}
+.log{max-height:260px;overflow:auto;font-size:13px}
+.log div{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.log b{color:var(--accent);font-weight:600;margin-right:6px}
+.badge{display:inline-block;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px;margin:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid rgba(255,255,255,.08);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+td i{color:var(--muted)}
+.rules p,.rules li{line-height:1.5}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal{background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 10px;color:var(--accent)}
+.modal label{display:block;margin:8px 0}
+.modal input[type=number]{width:100%;padding:10px;font-size:18px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--text);margin-top:4px}
+.modal .chk{display:flex;gap:8px;align-items:center}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mbtns button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);min-width:110px}
+.mbtns button.primary{background:var(--accent);color:#111;font-weight:700}
+.mbtns button:disabled{opacity:.35}
+.pick .die{cursor:pointer}
+.fab{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:20}
+.fab .btn{flex:1;max-width:240px}
+.dead{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="fab" id="fab"></div>
+<script>
+"use strict";
+/* ================= Grundlagen ================= */
+const r6 = () => 1 + Math.floor(Math.random() * 6);
+const SYM = [null, 'fist', 'fist', 'bat', 'bat', 'gadget', 'gadget'];
+const ICON = { fist: '✊', bat: '🦇', gadget: '⚙️' };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function countsOf(arr) { const c = { fist: 0, bat: 0, gadget: 0 }; arr.forEach(v => c[SYM[v]]++); return c; }
+function straight(arr, len) {
+  const s = new Set(arr);
+  const runs = len === 4 ? [[1,2,3,4],[2,3,4,5],[3,4,5,6]] : [[1,2,3,4,5],[2,3,4,5,6]];
+  return runs.some(r => r.every(x => s.has(x)));
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const symHtml = s => s === 'ss' ? '<span class="sym txt">Kl./Gr. Straße</span>' : `<span class="sym ${s}">${ICON[s]}</span>`;
+const dieHtml = (v, held, attrs = '', extra = '') => `<button class="die ${SYM[v]} ${held ? 'held' : ''} ${extra}" ${attrs}><span class="ico">${ICON[SYM[v]]}</span><span class="num">${v}</span></button>`;
+
+class Cancel extends Error {}
+
+/* ================= Zustand ================= */
+const KEY = 'bw-batman-board-v1';
+function fresh() {
+  return {
+    started: false, form: 'bruce', turnsLeft: 2, turnNo: 0, startsFirst: true, inTurn: false,
+    hp: 50, cp: 2, money: 3, smoke: 0, oppHp: 50, oppFear: 0,
+    levels: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, dB: 1, dK: 1 }, masterPlanner: false,
+    deck: [], hand: [], discard: [],
+    dice: [1, 2, 3, 4, 5].map(v => ({ v, h: false })), rollsLeft: 3, rolled: false, attackDone: false,
+    shield: 0, shieldMode: null, bonusDmg: 0, log: []
+  };
+}
+let S = fresh(), hist = [], busy = false, tab = 'spiel', animate = false, curSrc = '';
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+function log(m) { S.log.unshift({ t: S.turnNo ? `Z${S.turnNo}` : '–', m }); if (S.log.length > 200) S.log.length = 200; }
+const moneyMax = () => S.masterPlanner ? 10 : 8;
+function addCP(n, src) { const b = S.cp; S.cp = clamp(S.cp + n, 0, 15); log(`${src ? src + ': ' : ''}+${S.cp - b} CP${S.cp - b < n ? ' (Limit 15)' : ''}`); }
+function addMoney(n, src) { const b = S.money; S.money = clamp(S.money + n, 0, moneyMax()); log(`${src ? src + ': ' : ''}+${S.money - b} Money${S.money - b < n ? ` (Limit ${moneyMax()})` : ''}`); }
+function spend(n, src) { S.money -= n; log(`${src ? src + ': ' : ''}${n} Money ausgegeben`); }
+function addFear(n, src) { const b = S.oppFear; S.oppFear = clamp(S.oppFear + n, 0, 5); log(`${src ? src + ': ' : ''}Gegner +${S.oppFear - b} Fear${S.oppFear - b < n ? ' (Limit 5)' : ''}`); }
+function gainSmoke(src) { if (S.smoke) log(`${src ? src + ': ' : ''}Smoke Bomb verfällt (Limit 1)`); else { S.smoke = 1; log(`${src ? src + ': ' : ''}+1 Smoke Bomb`); } }
+function heal(n, src) { const b = S.hp; S.hp = Math.min(50, S.hp + n); log(`${src ? src + ': ' : ''}Heile ${S.hp - b}`); }
+function drawOne() {
+  if (!S.deck.length) { if (!S.discard.length) return null; S.deck = shuffle(S.discard); S.discard = []; log('Ablagestapel neu gemischt'); }
+  return S.deck.pop();
+}
+function drawCards(n, src) { let k = 0; for (let i = 0; i < n; i++) { const id = drawOne(); if (id) { S.hand.push(id); k++; } } log(`${src ? src + ': ' : ''}${k} Karte${k === 1 ? '' : 'n'} gezogen`); }
+function removeFromHand(id) { const i = S.hand.indexOf(id); if (i >= 0) S.hand.splice(i, 1); }
+function switchForm(to, turns, src) {
+  S.form = to; S.turnsLeft = turns;
+  log(`${src}: Wechsel zu ${to === 'bruce' ? 'Bruce Wayne' : 'Batman'}`);
+  if (to === 'bruce') addMoney(3, 'Wechsel zu Bruce');
+}
+
+/* ================= Modals ================= */
+function modal(title, body, buttons, mount) {
+  return new Promise((resolve, reject) => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal"><h3>${title}</h3><div class="mbody">${body}</div><div class="mbtns"></div></div>`;
+    const box = bg.querySelector('.mbtns');
+    const close = () => bg.remove();
+    buttons.forEach(b => {
+      const el = document.createElement('button'); el.textContent = b.label;
+      if (b.cls) el.className = b.cls; if (b.disabled) el.disabled = true;
+      el.onclick = () => {
+        if (b.cancel) { close(); reject(new Cancel()); return; }
+        const v = typeof b.value === 'function' ? b.value(bg) : b.value;
+        if (v === undefined) return;
+        close(); resolve(v);
+      };
+      box.appendChild(el);
+    });
+    document.body.appendChild(bg);
+    if (mount) mount(bg, v => { close(); resolve(v); });
+  });
+}
+const CANCEL = { label: 'Abbrechen', cancel: true };
+const info = (t, h) => modal(t, h, [{ label: 'OK', cls: 'primary', value: true }]);
+const choose = (t, h, opts, cancel = true) => modal(t, h, (cancel ? [CANCEL] : []).concat(opts));
+const yesNo = (t, h) => choose(t, h, [{ label: 'Nein', value: false }, { label: 'Ja', cls: 'primary', value: true }]);
+function askNumber(t, h, def, min, max) {
+  return modal(t, `${h}<label><input type="number" id="numIn" inputmode="numeric" min="${min}" max="${max}" value="${def}"></label>`,
+    [CANCEL, { label: 'OK', cls: 'primary', value: w => { const v = parseInt(w.querySelector('#numIn').value, 10); return isNaN(v) ? undefined : clamp(v, min, max); } }],
+    w => { const i = w.querySelector('#numIn'); i.focus(); i.select(); });
+}
+function pickFrom(t, h, vals) {
+  return modal(t, `${h}<div class="dice pick">${vals.map((v, i) => dieHtml(v, false, `data-i="${i}"`)).join('')}</div>`, [CANCEL],
+    (w, done) => { w.querySelector('.pick').onclick = e => { const el = e.target.closest('[data-i]'); if (el) done(+el.dataset.i); }; });
+}
+const pickDie = t => pickFrom(t, '<p>Wähle einen deiner Würfel:</p>', S.dice.map(d => d.v));
+const pickValue = async t => 1 + await pickFrom(t, '<p>Auf welche Seite stellen?</p>', [1, 2, 3, 4, 5, 6]);
+
+/* ================= Schaden ================= */
+async function dealDamage(n, undef = false) {
+  if (S.bonusDmg) { n += S.bonusDmg; log(`Schwachstelle: +${S.bonusDmg} DMG`); S.bonusDmg = 0; }
+  const prev = await askNumber(undef ? 'Unabwehrbarer Schaden' : 'Verteidigung des Gegners',
+    undef ? `<p>${curSrc}: <b>${n} unabwehrbarer DMG</b>.</p><p class="hint">Der Gegner darf nicht verteidigen. Nur falls er mit Karten oder Status Schaden verhindert, hier eintragen.</p>`
+          : `<p>${curSrc}: <b>${n} DMG</b>.</p><p class="hint">Der Gegner würfelt jetzt seine Verteidigung. Wie viel Schaden verhindert er insgesamt? (Rückschaden trägst du danach über „Angriff abwehren“ ein.)</p>`,
+    0, 0, n);
+  const net = n - prev;
+  S.oppHp -= net;
+  log(`${curSrc}: ${n} DMG${undef ? ' (unabwehrbar)' : ''}${prev ? `, ${prev} verhindert` : ''} → Gegner −${net} HP`);
+  return net;
+}
+
+async function drawChoose(keepBoth, src) {
+  const cards = [drawOne(), drawOne()].filter(Boolean);
+  if (!cards.length) { log(`${src}: keine Karten mehr`); return; }
+  if (keepBoth || cards.length < 2) { S.hand.push(...cards); log(`${src}: ${cards.length} Karte(n) behalten`); return; }
+  const k = await choose(src, '<p>Du hast 2 Karten gezogen. Welche behältst du? Die andere wird abgeworfen.</p>',
+    cards.map(id => ({ label: cardDef(id).name, value: id })), false);
+  S.hand.push(k); S.discard.push(cards.find(c => c !== k));
+  log(`${src}: ${cardDef(k).name} behalten, 1 Karte abgeworfen`);
+}
+
+/* ================= Fähigkeiten ================= */
+const COMBO = {
+  1: { icons: ['fist', 'fist', 'fist'], test: c => c.fist >= 3 },
+  2: { icons: ['ss'], test: (c, d) => straight(d, 4) },
+  3: { icons: ['gadget', 'gadget', 'gadget'], test: c => c.gadget >= 3 },
+  4: { icons: ['fist', 'bat', 'bat', 'gadget'], test: c => c.fist >= 1 && c.bat >= 2 && c.gadget >= 1 },
+  5: { icons: ['bat', 'bat', 'gadget'], test: c => c.bat >= 2 && c.gadget >= 1 },
+  6: { icons: ['bat', 'gadget', 'gadget'], test: c => c.bat >= 1 && c.gadget >= 2 },
+  7: { icons: ['bat', 'bat', 'bat'], test: c => c.bat >= 3 },
+  8: { icons: ['gadget', 'gadget', 'gadget', 'gadget', 'gadget'], test: c => c.gadget >= 5 }
+};
+
+const ABIL = {
+  bruce: {
+    1: { name: 'Hidden Training', txt: ['3 / 4 / 5 ✊: 3 / 4 / 5 DMG. Zusätzlich ein Paar gleicher Symbole unter den übrigen Würfeln: +1 CP.', '3 / 4 / 5 ✊: 4 / 5 / 6 DMG. Zusätzlich Paar unter den übrigen Würfeln: +1 CP.'],
+      run: async (l, c) => { const n = Math.min(c.fist, 5); const pair = (5 - n) >= 2 && (c.bat >= 2 || c.gadget >= 2); await dealDamage(n + (l - 1)); if (pair) addCP(1, 'Paar'); } },
+    2: { name: 'Wayne Enterprises', txt: ['Kleine Straße: 4 DMG, +1 CP, ziehe 1 Karte, +1 Money. Große Straße: 6 DMG, +1 CP, ziehe 1 Karte, +4 Money.', 'Kleine Straße: 5 DMG, +1 CP, 1 Karte, +2 Money. Große Straße: 7 DMG, +1 CP, 1 Karte, +4 Money.'],
+      run: async (l, c, d) => { const big = straight(d, 5); await dealDamage(big ? (l === 1 ? 6 : 7) : (l === 1 ? 4 : 5)); addCP(1, curSrc); drawCards(1, curSrc); addMoney(big ? 4 : (l === 1 ? 1 : 2), curSrc); } },
+    3: { name: 'Resources', txt: ['+2 Money, ziehe 1 Karte. (Master Planner: +1 Money)', '+3 Money, ziehe 1 Karte. (Master Planner: +1 Money)'],
+      run: async l => { addMoney((l === 1 ? 2 : 3) + (S.masterPlanner ? 1 : 0), curSrc); drawCards(1, curSrc); } },
+    4: { name: 'Public Persona', txt: ['Heile 2, +2 Money.', 'Heile 3, +2 Money, entferne 1 negativen Status von dir.'],
+      run: async l => { heal(l === 1 ? 2 : 3, curSrc); addMoney(2, curSrc); if (l === 2) log('Entferne 1 negativen Status von dir (am Tisch)'); } },
+    5: { name: 'Investigation', txt: ['Ziehe 2, behalte 1, wirf 1 ab. +1 Money.', 'Ziehe 2, behalte 1, wirf 1 ab. +2 Money.'],
+      run: async l => { await drawChoose(false, curSrc); addMoney(l === 1 ? 1 : 2, curSrc); } },
+    6: { name: 'Preparation', txt: ['+3 Money, +1 Smoke Bomb.', '+3 Money, +1 Smoke Bomb, +1 CP.'],
+      run: async l => { addMoney(3, curSrc); gainSmoke(curSrc); if (l === 2) addCP(1, curSrc); } },
+    7: { name: 'Hostile Takeover', txt: ['5 DMG, +2 Money.', '6 DMG, +2 Money, +1 Fear.'],
+      run: async l => { await dealDamage(l === 1 ? 5 : 6); addMoney(2, curSrc); if (l === 2) addFear(1, curSrc); } },
+    8: { name: 'I Am Batman', txt: ['15 unabwehrbarer DMG, +2 Fear, +1 Smoke Bomb. Wechsle sofort zu Batman (danach 2 volle Batman-Züge).'],
+      run: async () => { await dealDamage(15, true); addFear(2, curSrc); gainSmoke(curSrc); switchForm('batman', 3, curSrc); } }
+  },
+  batman: {
+    1: { name: 'Martial Arts', txt: ['3 / 4 / 5 ✊: 5 / 7 / 9 DMG. Bei 5: +1 Fear.', '3 / 4 / 5 ✊: 6 / 8 / 10 DMG. Bei 5: +1 Fear.'],
+      run: async (l, c) => { const n = Math.min(c.fist, 5); await dealDamage([5, 7, 9][n - 3] + (l - 1)); if (n === 5) addFear(1, curSrc); } },
+    2: { name: 'The Dark Knight', txt: ['Kleine Straße: 7 DMG, +1 Fear. Große Straße: 9 DMG, +2 Fear.', 'Kleine Straße: 8 DMG, +1 Fear. Große Straße: 10 DMG, +2 Fear.'],
+      run: async (l, c, d) => { const big = straight(d, 5); await dealDamage(big ? (l === 1 ? 9 : 10) : (l === 1 ? 7 : 8)); addFear(big ? 2 : 1, curSrc); } },
+    3: { name: 'Batarang', txt: ['6 DMG + Bonuswürfel (1–2: +1, 3–4: +2, 5–6: +3). 1 Money: Bonuswürfel neu werfen.', '7 DMG + Bonuswürfel (1–2: +1, 3–4: +2, 5–6: +3). 1 Money: Bonuswürfel neu werfen.'],
+      run: async l => {
+        const bon = b => b <= 2 ? 1 : b <= 4 ? 2 : 3; let b = r6(), re = false;
+        for (;;) {
+          const opts = [{ label: 'Behalten', cls: 'primary', value: 'k' }];
+          if (!re) opts.push({ label: '1 Money: neu werfen', value: 'r', disabled: S.money < 1 });
+          const v = await choose('Batarang – Bonuswürfel', `<div class="dice">${dieHtml(b, false)}</div><p>+${bon(b)} DMG</p>`, opts);
+          if (v === 'r') { spend(1, 'Batarang'); b = r6(); re = true; continue; }
+          break;
+        }
+        log(`Bonuswürfel: ${b} → +${bon(b)} DMG`);
+        await dealDamage((l === 1 ? 6 : 7) + bon(b));
+      } },
+    4: { name: 'From the Shadows', txt: ['7 DMG. Gegner hat 1+ Fear: +2 DMG. 2 Money: Schaden wird unabwehrbar.', '8 DMG. Gegner hat 1+ Fear: +2 DMG. 2 Money: Schaden wird unabwehrbar.'],
+      run: async l => {
+        const d = (l === 1 ? 7 : 8) + (S.oppFear >= 1 ? 2 : 0); if (S.oppFear >= 1) log('Gegner hat Fear: +2 DMG');
+        let u = false; if (S.money >= 2) u = await yesNo('From the Shadows', `<p>${d} DMG. 2 Money ausgeben, damit der Schaden unabwehrbar wird?</p>`);
+        if (u) spend(2, curSrc); await dealDamage(d, u);
+      } },
+    5: { name: 'Detective Mode', txt: ['Ziehe 2, behalte 1, +1 CP. 1 Money: beide behalten.', 'Ziehe 2, behalte 1, +1 CP. 1 Money: beide behalten. Gegner hat 2+ Fear: beide gratis.'],
+      run: async l => {
+        const free = l === 2 && S.oppFear >= 2; let both = free;
+        if (!free && S.money >= 1) { both = await yesNo('Detective Mode', '<p>1 Money ausgeben, um beide Karten zu behalten?</p>'); if (both) spend(1, curSrc); }
+        await drawChoose(both, curSrc); addCP(1, curSrc);
+      } },
+    6: { name: 'Grapnel Gun', txt: ['5 DMG. Wähle: +1 Smoke Bomb oder entferne 1 positiven Status vom Gegner. 2 Money: 6 DMG und beides.', '6 DMG. Wähle eins. 1 Money: 7 DMG und beides.'],
+      run: async l => {
+        const base = l === 1 ? 5 : 6, cost = l === 1 ? 2 : 1;
+        let both = false; if (S.money >= cost) both = await yesNo('Grapnel Gun', `<p>${cost} Money ausgeben: ${base + 1} DMG und beide Effekte?</p>`);
+        if (both) { spend(cost, curSrc); await dealDamage(base + 1); gainSmoke(curSrc); log('Grapnel Gun: entferne 1 positiven Status vom Gegner (am Tisch)'); return; }
+        const e = await choose('Grapnel Gun', '<p>Wähle einen Effekt:</p>', [{ label: '+1 Smoke Bomb', value: 's' }, { label: 'Positiven Status beim Gegner entfernen', value: 'r' }]);
+        await dealDamage(base);
+        if (e === 's') gainSmoke(curSrc); else log('Grapnel Gun: entferne 1 positiven Status vom Gegner (am Tisch)');
+      } },
+    7: { name: 'I Am Vengeance', txt: ['7 DMG, +1 Fear. Gegner hat 2+ Fear: +2 DMG. 4+ Fear: stiehl 1 CP. 1 Money: +1 Fear.', '8 DMG, +1 Fear. Gegner hat 2+ Fear: +2 DMG. 4+ Fear: stiehl 1 CP. 1 Money: +1 Fear.'],
+      run: async l => {
+        const f0 = S.oppFear; let extra = false;
+        if (S.money >= 1 && f0 < 5) extra = await yesNo('I Am Vengeance', '<p>1 Money ausgeben für +1 zusätzliche Fear?</p>');
+        if (f0 >= 2) log('Gegner hat 2+ Fear: +2 DMG');
+        await dealDamage((l === 1 ? 7 : 8) + (f0 >= 2 ? 2 : 0));
+        addFear(1, curSrc);
+        if (extra) { spend(1, curSrc); addFear(1, curSrc); }
+        if (f0 >= 4) { addCP(1, 'CP gestohlen'); log('Gegner verliert 1 CP (am Tisch)'); }
+      } },
+    8: { name: 'I Am Batman', txt: ['17 unabwehrbarer DMG, +2 Fear, +1 Smoke Bomb. Du bleibst 1 Zug länger Batman.'],
+      run: async () => { await dealDamage(17, true); addFear(2, curSrc); gainSmoke(curSrc); S.turnsLeft++; log('Du bleibst 1 Zug länger Batman'); } }
+  }
+};
+const DEF = {
+  bruce: { key: 'dB', name: 'Alfred', txt: ['3 Würfel: Je ⚙️ 1 DMG verhindern. Je 🦇 +1 Money. 3+ ⚙️: stattdessen die Hälfte verhindern (aufgerundet), falls mehr. ✊ + 🦇 + ⚙️: +1 Smoke Bomb.', 'Wie oben, aber mit 4 Würfeln.'] },
+  batman: { key: 'dK', name: 'Counterstrike', txt: ['3 Würfel: Je ✊ oder 🦇 1 DMG zurück. Je ⚙️ 1 DMG verhindern. 2+ 🦇: Angreifer erhält 1 Fear. 1 Money: 1 Verteidigungswürfel neu werfen.', 'Wie oben, aber mit 4 Würfeln.'] }
+};
+const lvlOf = slot => slot === 8 ? 1 : S.levels[slot];
+const abText = (form, slot, l) => { const a = ABIL[form][slot]; return a.txt[Math.min(l, a.txt.length) - 1]; };
+
+/* ================= Karten ================= */
+const needRolled = () => (!S.inTurn || !S.rolled) ? 'Erst würfeln (eigener Zug)' : null;
+const UPG = (slot, name, cp, text) => ({ key: 'up' + slot, name, count: 1, cp, type: 'Upgrade', phase: 'Hauptphase',
+  text: text || `Verbessert Fähigkeit ${slot} beider Formen auf Stufe II.`,
+  check: () => S.levels[slot] >= 2 ? 'Bereits Stufe II' : null,
+  play: () => { S.levels[slot] = 2; log(`Upgrade: ${name}`); } });
+async function setDie(src) { const i = await pickDie(src); const v = await pickValue(src); S.dice[i].v = v; log(`${src}: Würfel ${i + 1} → ${v}`); }
+
+const CARDS = [
+  UPG(1, 'Hidden Training / Martial Arts II', 2),
+  UPG(2, 'Wayne Enterprises / The Dark Knight II', 3),
+  UPG(3, 'Resources / Batarang II', 2),
+  UPG(4, 'Public Persona / From the Shadows II', 2),
+  UPG(5, 'Investigation / Detective Mode II', 2),
+  UPG(6, 'Preparation / Grapnel Gun II', 3),
+  UPG(7, 'Hostile Takeover / I Am Vengeance II', 3),
+  UPG('dB', 'Alfred II', 2, 'Bruces Verteidigung Alfred würfelt mit 4 statt 3 Würfeln.'),
+  UPG('dK', 'Counterstrike II', 3, 'Batmans Verteidigung Counterstrike würfelt mit 4 statt 3 Würfeln.'),
+  { key: 'mp', name: 'Master Planner', count: 1, cp: 2, type: 'Upgrade', phase: 'Hauptphase', text: 'Dauerhaft: Resources gibt +1 Money zusätzlich. Dein Money-Limit steigt auf 10.',
+    check: () => S.masterPlanner ? 'Bereits aktiv' : null, play: () => { S.masterPlanner = true; log('Master Planner aktiv'); } },
+  { key: 'belt', name: 'Utility Belt', count: 2, cp: 0, money: 2, form: 'batman', type: 'Held', phase: 'Würfelphase', text: 'Nur Batman. Stelle 1 deiner Würfel auf eine Seite deiner Wahl.',
+    check: needRolled, play: () => setDie('Utility Belt') },
+  { key: 'swap', name: 'Kostümwechsel', count: 1, cp: 3, type: 'Held', phase: 'Hauptphase', text: 'Wechsle sofort in die andere Form. Die neue Form bekommt danach 2 volle eigene Züge. Wechsel zu Bruce: +3 Money.',
+    play: () => switchForm(S.form === 'bruce' ? 'batman' : 'bruce', S.inTurn ? 3 : 2, 'Kostümwechsel') },
+  { key: 'patrol', name: 'Night Patrol', count: 1, cp: 2, form: 'batman', type: 'Held', phase: 'Hauptphase', text: 'Nur Batman. Du bleibst 1 Zug länger Batman.',
+    play: () => { S.turnsLeft++; log('Night Patrol: 1 Batman-Zug mehr'); } },
+  { key: 'interro', name: 'Interrogation', count: 1, cp: 1, type: 'Held', phase: 'Hauptphase', text: 'Entferne 2 Fear vom Gegner: Er wirft 1 zufällige Handkarte ab.',
+    check: () => S.oppFear < 2 ? 'Gegner braucht 2 Fear' : null, play: () => { S.oppFear -= 2; log('Interrogation: Gegner −2 Fear, wirft 1 zufällige Handkarte ab (am Tisch)'); } },
+  { key: 'gala', name: 'Charity Gala', count: 1, cp: 1, form: 'bruce', type: 'Held', phase: 'Hauptphase', text: 'Nur Bruce. +3 Money.', play: () => addMoney(3, 'Charity Gala') },
+  { key: 'smk', name: 'Smoke & Mirrors', count: 1, cp: 1, type: 'Held', phase: 'Sofort', text: 'Erhalte 1 Smoke Bomb.',
+    check: () => S.smoke ? 'Du hast schon eine Smoke Bomb' : null, play: () => gainSmoke('Smoke & Mirrors') },
+  { key: 'reroll', name: 'Nachwurf', count: 2, cp: 1, type: 'Allgemein', phase: 'Würfelphase', text: 'Wirf 1 beliebigen Würfel neu – einen eigenen oder einen des Gegners.',
+    play: async () => {
+      const t = await choose('Nachwurf', '<p>Welchen Würfel?</p>', [{ label: 'Würfel des Gegners', value: 'o' }, { label: 'Eigenen Würfel', value: 's', disabled: !S.rolled }]);
+      if (t === 'o') { log('Nachwurf: Gegner wirft 1 Würfel neu (am Tisch)'); return; }
+      const i = await pickDie('Nachwurf'); S.dice[i].v = r6(); animate = true; log(`Nachwurf: Würfel ${i + 1} → ${S.dice[i].v}`);
+    } },
+  { key: 'tweak', name: 'Feinjustierung', count: 2, cp: 1, type: 'Allgemein', phase: 'Würfelphase', text: 'Erhöhe oder senke 1 deiner Würfel um 1.',
+    check: needRolled, play: async () => {
+      const i = await pickDie('Feinjustierung'); const v = S.dice[i].v;
+      const d = await choose('Feinjustierung', `<div class="dice">${dieHtml(v, false)}</div>`, [{ label: '−1', value: -1, disabled: v <= 1 }, { label: '+1', value: 1, disabled: v >= 6 }]);
+      S.dice[i].v = v + d; log(`Feinjustierung: Würfel ${i + 1} → ${v + d}`);
+    } },
+  { key: 'bull', name: 'Volltreffer', count: 1, cp: 2, type: 'Allgemein', phase: 'Würfelphase', text: 'Stelle 1 deiner Würfel auf eine Seite deiner Wahl.', check: needRolled, play: () => setDie('Volltreffer') },
+  { key: 'extra', name: 'Extra-Wurf', count: 1, cp: 1, type: 'Allgemein', phase: 'Würfelphase', text: 'Du erhältst 1 zusätzlichen Wurfversuch in deinem Angriffswurf.',
+    check: () => (!S.inTurn || S.attackDone) ? 'Nur im eigenen Angriffswurf' : null, play: () => { S.rollsLeft++; log('Extra-Wurf: +1 Wurfversuch'); } },
+  { key: 'cap', name: 'Kapitalspritze', count: 2, cp: 0, type: 'Allgemein', phase: 'Hauptphase', text: '+2 CP.', play: () => addCP(2, 'Kapitalspritze') },
+  { key: 'brief', name: 'Lagebesprechung', count: 1, cp: 1, type: 'Allgemein', phase: 'Hauptphase', text: 'Ziehe 2 Karten.', play: () => drawCards(2, 'Lagebesprechung') },
+  { key: 'plan', name: 'Notfallplan', count: 1, cp: 0, type: 'Allgemein', phase: 'Hauptphase', text: 'Wirf 1 Handkarte ab und ziehe 2 Karten.',
+    check: () => S.hand.length < 2 ? 'Du brauchst eine weitere Handkarte' : null,
+    play: async () => { const id = await choose('Notfallplan', '<p>Welche Karte abwerfen?</p>', S.hand.map(h => ({ label: cardDef(h).name, value: h }))); removeFromHand(id); S.discard.push(id); drawCards(2, 'Notfallplan'); } },
+  { key: 'guard', name: 'Abwehrhaltung', count: 1, cp: 2, type: 'Allgemein', phase: 'Sofort', text: 'Verhindere 4 Schaden beim nächsten Schaden, den du erhältst.', play: () => { S.shield += 4; log('Abwehrhaltung: nächster Schaden −4'); } },
+  { key: 'dodge', name: 'Ausweichen', count: 1, cp: 1, type: 'Allgemein', phase: 'Sofort', text: 'Würfle 1 Würfel für den nächsten Schaden: 1–3 nichts, 4–5 halber Schaden, 6 kein Schaden.',
+    play: async () => { const r = r6(); const m = r <= 3 ? null : r <= 5 ? 'half' : 'all'; if (m) S.shieldMode = m;
+      const t = m === 'all' ? 'Nächster Schaden wird komplett verhindert.' : m === 'half' ? 'Nächster Schaden wird halbiert.' : 'Kein Effekt.';
+      await info('Ausweichen', `<div class="dice">${dieHtml(r, false)}</div><p>${t}</p>`); log(`Ausweichen: Wurf ${r} – ${t}`); } },
+  { key: 'clean', name: 'Statusreinigung', count: 1, cp: 1, type: 'Allgemein', phase: 'Sofort', text: 'Entferne 1 Status von einem beliebigen Spieler.',
+    play: async () => { const t = await choose('Statusreinigung', '<p>Welchen Status entfernen?</p>', [{ label: '1 Fear vom Gegner', value: 'f', disabled: !S.oppFear }, { label: 'Anderen Status (am Tisch)', value: 'o' }]);
+      if (t === 'f') { S.oppFear--; log('Statusreinigung: Gegner −1 Fear'); } else log('Statusreinigung: 1 Status entfernt (am Tisch)'); } },
+  { key: 'aid', name: 'Erste Hilfe', count: 1, cp: 1, type: 'Allgemein', phase: 'Hauptphase', text: 'Heile 3.', play: () => heal(3, 'Erste Hilfe') },
+  { key: 'weak', name: 'Schwachstelle', count: 1, cp: 1, type: 'Allgemein', phase: 'Hauptphase', text: 'Dein nächster Angriff in diesem Zug verursacht +2 DMG.',
+    check: () => !S.inTurn || S.attackDone ? 'Nur vor deinem Angriff im eigenen Zug' : null, play: () => { S.bonusDmg += 2; log('Schwachstelle: nächster Angriff +2 DMG'); } }
+];
+const CARD_BY = Object.fromEntries(CARDS.map(c => [c.key, c]));
+const cardDef = id => CARD_BY[id.split('#')[0]];
+const buildDeck = () => CARDS.flatMap(c => Array.from({ length: c.count || 1 }, (_, i) => `${c.key}#${i + 1}`));
+function blockReason(c) {
+  if (c.form && c.form !== S.form) return `Nur als ${c.form === 'bruce' ? 'Bruce Wayne' : 'Batman'} spielbar`;
+  if ((c.cp || 0) > S.cp) return `Zu wenig CP (${c.cp} nötig)`;
+  if ((c.money || 0) > S.money) return `Zu wenig Money (${c.money} nötig)`;
+  return c.check ? c.check() : null;
+}
+const costText = c => [c.cp || c.money ? (c.cp ? `${c.cp} CP` : '') : '0 CP', c.money ? `${c.money} Money` : ''].filter(Boolean).join(' + ');
+
+/* ================= Aktionen ================= */
+async function act(fn) {
+  if (busy) return; busy = true;
+  const snap = JSON.stringify(S);
+  try {
+    const r = await fn();
+    if (r === false) S = JSON.parse(snap);
+    else { hist.push(snap); if (hist.length > 60) hist.shift(); }
+  } catch (e) {
+    S = JSON.parse(snap);
+    if (!(e instanceof Cancel)) { console.error(e); alert('Fehler: ' + e.message); }
+  }
+  busy = false; save(); render();
+}
+function undo() { if (busy || !hist.length) return; S = JSON.parse(hist.pop()); save(); render(); }
+
+async function newGame() {
+  const first = await choose('Neues Spiel', '<p>Beginnst du das Spiel? Der Startspieler überspringt in seinem ersten Zug die Einkommensphase.</p>',
+    [{ label: 'Nein', value: false }, { label: 'Ja, ich beginne', cls: 'primary', value: true }]);
+  S = fresh(); S.started = true; S.startsFirst = first;
+  S.deck = shuffle(buildDeck()); drawCards(4, 'Starthand');
+  log('Neues Spiel – du startest als Bruce Wayne');
+}
+function resetDice() { S.dice.forEach(d => d.h = false); S.rollsLeft = 3; S.rolled = false; S.attackDone = false; }
+function startTurn() {
+  S.turnNo++; S.inTurn = true; resetDice();
+  log(`— Zug ${S.turnNo} als ${S.form === 'bruce' ? 'Bruce Wayne' : 'Batman'} —`);
+  if (S.turnNo === 1 && S.startsFirst) log('Erster Zug des Startspielers: keine Einkommensphase');
+  else { addCP(1, 'Einkommen'); drawCards(1, 'Einkommen'); }
+}
+async function endTurn() {
+  while (S.hand.length > 6) {
+    const id = await choose('Handlimit 6', `<p>Du hast ${S.hand.length} Karten. Verkaufe eine Karte (+1 CP).</p>`, S.hand.map(h => ({ label: cardDef(h).name, value: h })), false);
+    removeFromHand(id); S.discard.push(id); addCP(1, `${cardDef(id).name} verkauft`);
+  }
+  S.inTurn = false; S.bonusDmg = 0; S.turnsLeft--;
+  if (S.turnsLeft <= 0) switchForm(S.form === 'bruce' ? 'batman' : 'bruce', 2, 'Nach 2 Zügen');
+  else log(`Zug beendet – noch ${S.turnsLeft} Zug als ${S.form === 'bruce' ? 'Bruce' : 'Batman'}`);
+  resetDice();
+}
+function roll() {
+  if (!S.inTurn || S.attackDone || S.rollsLeft <= 0) return false;
+  S.dice.forEach(d => { if (!d.h) d.v = r6(); });
+  S.rollsLeft--; S.rolled = true; animate = true;
+  log(`Wurf: ${S.dice.map(d => d.v).join(' ')}`);
+}
+async function useAbility(slot) {
+  if (!S.inTurn || !S.rolled || S.attackDone) return false;
+  const vals = S.dice.map(d => d.v), c = countsOf(vals);
+  if (!COMBO[slot].test(c, vals)) return false;
+  const form = S.form, a = ABIL[form][slot], l = lvlOf(slot);
+  curSrc = a.name;
+  log(`Fähigkeit: ${a.name}${slot < 8 ? (l === 2 ? ' II' : '') : ''}`);
+  await a.run(l, c, vals);
+  S.attackDone = true;
+}
+async function playCard(id) {
+  const c = cardDef(id); const why = blockReason(c);
+  if (why) { await info(c.name, `<p>${why}</p>`); return false; }
+  removeFromHand(id); S.cp -= c.cp || 0; if (c.money) S.money -= c.money;
+  log(`Karte: ${c.name}`); curSrc = c.name;
+  await c.play();
+  S.discard.push(id);
+}
+async function sellCard(id) {
+  const c = cardDef(id);
+  if (!await yesNo('Karte verkaufen', `<p>${c.name} abwerfen und dafür +1 CP erhalten?</p>`)) return false;
+  removeFromHand(id); S.discard.push(id); addCP(1, `${c.name} verkauft`);
+}
+async function defend() {
+  const pend = [S.shield ? `Abwehrhaltung: −${S.shield}` : '', S.shieldMode === 'half' ? 'Ausweichen: halber Schaden' : '', S.shieldMode === 'all' ? 'Ausweichen: kein Schaden' : '', S.smoke ? 'Smoke Bomb bereit' : ''].filter(Boolean);
+  const pre = await modal('Angriff abwehren',
+    `<label>Eingehender Schaden<input type="number" id="dmgIn" inputmode="numeric" min="0" value=""></label>
+     <label class="chk"><input type="checkbox" id="undef"> Unabwehrbar (keine Verteidigungswürfel)</label>
+     ${pend.length ? '<p class="hint">Aktiv: ' + pend.join(' · ') + '</p>' : ''}
+     <p class="hint">Tipp: Sofort-Karten wie Abwehrhaltung oder Ausweichen vorher aus der Hand spielen.</p>`,
+    [CANCEL, { label: 'Weiter', cls: 'primary', value: w => { const v = parseInt(w.querySelector('#dmgIn').value, 10); return isNaN(v) ? undefined : { dmg: Math.max(0, v), undef: w.querySelector('#undef').checked }; } }],
+    w => w.querySelector('#dmgIn').focus());
+  const { dmg, undef } = pre; const isB = S.form === 'bruce', D = DEF[S.form];
+  let prevent = 0, back = 0; const notes = [];
+  if (!undef) {
+    const n = S.levels[D.key] === 2 ? 4 : 3; const dd = Array.from({ length: n }, r6);
+    await modal(`${D.name} – Verteidigung`, '<div class="dice dd"></div><p class="hint dh"></p>', [{ label: 'Auswerten', cls: 'primary', value: true }], w => {
+      const draw = () => {
+        w.querySelector('.dd').innerHTML = dd.map((v, i) => dieHtml(v, false, `data-i="${i}"`)).join('');
+        w.querySelector('.dh').textContent = isB ? '' : (S.money >= 1 ? `Tippe einen Würfel an, um ihn für 1 Money neu zu werfen (Money: ${S.money}).` : 'Kein Money für Neuwürfe.');
+      };
+      w.querySelector('.dd').onclick = e => {
+        if (isB) return; const el = e.target.closest('[data-i]'); if (!el || S.money < 1) return;
+        S.money--; dd[+el.dataset.i] = r6(); log('Counterstrike: 1 Money – Würfel neu geworfen'); draw();
+      };
+      draw();
+    });
+    const c = countsOf(dd);
+    log(`${D.name}: ${dd.join(' ')}`);
+    if (isB) {
+      let p = c.gadget; if (c.gadget >= 3) p = Math.max(p, Math.ceil(dmg / 2));
+      prevent += p; if (p) notes.push(`${p} verhindert`);
+      if (c.bat) { addMoney(c.bat, 'Alfred'); notes.push(`+${c.bat} Money`); }
+      if (c.fist && c.bat && c.gadget) { gainSmoke('Alfred'); notes.push('+1 Smoke Bomb'); }
+    } else {
+      back = c.fist + c.bat; prevent += c.gadget;
+      if (c.gadget) notes.push(`${c.gadget} verhindert`);
+      if (back) notes.push(`${back} DMG zurück`);
+      if (c.bat >= 2) { addFear(1, 'Counterstrike'); notes.push('+1 Fear'); }
+    }
+  }
+  if (S.shield) { prevent += S.shield; notes.push(`Abwehrhaltung ${S.shield}`); S.shield = 0; }
+  let rem = Math.max(0, dmg - prevent);
+  if (S.shieldMode && dmg > 0) {
+    if (S.shieldMode === 'all') { rem = 0; notes.push('Ausweichen: kein Schaden'); }
+    else { rem = Math.floor(rem / 2); notes.push('Ausweichen: halbiert'); }
+    S.shieldMode = null;
+  }
+  if (S.smoke && rem > 0) {
+    const use = await yesNo('Smoke Bomb einsetzen?', `<p>Noch <b>${rem}</b> Schaden. Smoke Bomb werfen?</p><p class="hint">1: 0 · 2–3: 2 · 4–5: 5 · 6: Hälfte, mind. 5</p>`);
+    if (use) {
+      S.smoke = 0; const r = r6(); const p = r === 1 ? 0 : r <= 3 ? 2 : r <= 5 ? 5 : Math.max(5, Math.ceil(rem / 2));
+      await info('Smoke Bomb', `<div class="dice">${dieHtml(r, false)}</div><p>${p} verhindert → Restschaden ${Math.max(0, rem - p)}</p>`);
+      rem = Math.max(0, rem - p); notes.push(`Smoke Bomb ${p}`);
+    }
+  }
+  S.hp -= rem; if (back) S.oppHp -= back;
+  log(`Angriff: ${dmg} DMG${undef ? ' (unabwehrbar)' : ''} → du verlierst ${rem} HP${notes.length ? ' (' + notes.join(', ') + ')' : ''}${back ? `, Gegner −${back} HP` : ''}`);
+  await info('Ergebnis', `<p>Du verlierst <b>${rem} HP</b>.</p>${back ? `<p>Gegner erhält <b>${back} DMG</b> zurück.</p>` : ''}${notes.length ? '<p class="hint">' + notes.join(' · ') + '</p>' : ''}`);
+}
+function adjust(k, d) {
+  const lim = { hp: [-99, 99], cp: [0, 15], money: [0, moneyMax()], smoke: [0, 1], oppHp: [-99, 99], oppFear: [0, 5], turnsLeft: [1, 9] }[k];
+  const b = S[k]; S[k] = clamp(S[k] + d, lim[0], lim[1]);
+  if (S[k] === b) return false;
+  const nm = { hp: 'HP', cp: 'CP', money: 'Money', smoke: 'Smoke Bomb', oppHp: 'Gegner-HP', oppFear: 'Gegner-Fear', turnsLeft: 'Züge bis Wechsel' }[k];
+  log(`Manuell: ${nm} ${d > 0 ? '+' : ''}${d} → ${S[k]}`);
+}
+
+/* ================= Darstellung ================= */
+function statBox(k, label, val, sub, opp, step = 1, extra = '') {
+  return `<div class="stat ${opp ? 'opp' : ''}"><div class="l">${label}</div><div class="v">${val}${sub ? ` <small>${sub}</small>` : ''}</div>${extra}
+    <div class="adj"><button data-a="adj" data-k="${k}" data-d="-${step}">−</button><button data-a="adj" data-k="${k}" data-d="${step}">+</button></div></div>`;
+}
+const dots = (n, max) => `<div class="dots">${Array.from({ length: max }, (_, i) => `<span class="dot ${i < n ? 'on' : ''}"></span>`).join('')}</div>`;
+
+function renderGame() {
+  const form = S.form, vals = S.dice.map(d => d.v), c = countsOf(vals);
+  const canRoll = S.inTurn && !S.attackDone && S.rollsLeft > 0;
+  const canHold = S.inTurn && S.rolled && !S.attackDone && S.rollsLeft > 0;
+  const pend = [S.shield ? `🛡 Abwehrhaltung −${S.shield}` : '', S.shieldMode ? `🌀 Ausweichen: ${S.shieldMode === 'all' ? 'kein Schaden' : 'halber Schaden'}` : '', S.bonusDmg ? `🎯 Nächster Angriff +${S.bonusDmg}` : '', S.masterPlanner ? '📋 Master Planner' : ''].filter(Boolean);
+  let h = `<div class="panel"><h2>Status</h2><div class="stats">
+    ${statBox('hp', 'HP', S.hp, '', false, 1, S.hp <= 0 ? '<div class="dead">Besiegt</div>' : '')}
+    ${statBox('cp', 'CP', S.cp, '/ 15')}
+    ${statBox('money', 'Money', S.money, '/ ' + moneyMax())}
+    ${statBox('smoke', 'Smoke Bomb', S.smoke ? '💨' : '–', '/ 1')}
+    ${statBox('oppHp', 'Gegner HP', S.oppHp, '', true, 1, S.oppHp <= 0 ? '<div class="dead">Besiegt</div>' : '')}
+    ${statBox('oppFear', 'Gegner Fear', S.oppFear, '/ 5', true, 1, dots(S.oppFear, 5))}
+  </div>
+  <div class="row" style="margin-top:8px"><button class="btn" data-a="fear" ${S.oppFear ? '' : 'disabled'}>😨 Fear einsetzen (Würfel des Gegners sperren)</button></div>
+  ${pend.length ? `<div style="margin-top:6px">${pend.map(p => `<span class="badge">${p}</span>`).join('')}</div>` : ''}</div>`;
+
+  h += `<div class="panel"><h2>Angriffswurf</h2>
+    <div class="dice">${S.dice.map((d, i) => dieHtml(d.v, d.h, `data-a="hold" data-i="${i}" ${canHold ? '' : 'tabindex="-1"'}`, (!S.rolled ? 'blank ' : '') + (animate && !d.h ? 'roll' : ''))).join('')}</div>
+    <div class="row"><button class="btn primary big" data-a="roll" ${canRoll ? '' : 'disabled'}>🎲 ${S.rolled ? 'Neu würfeln' : 'Würfeln'} (${S.rollsLeft} übrig)</button></div>
+    <p class="hint">${!S.inTurn ? 'Starte deinen Zug, um zu würfeln.' : S.attackDone ? 'Angriff in diesem Zug erledigt.' : S.rolled ? 'Tippe Würfel an, um sie zu halten. Leuchtende Fähigkeiten sind verfügbar.' : 'Bis zu 3 Wurfversuche.'}
+    ${S.rolled ? ` · ✊ ${c.fist} · 🦇 ${c.bat} · ⚙️ ${c.gadget}` : ''}</p></div>`;
+
+  h += `<div class="panel"><h2>Fähigkeiten – ${form === 'bruce' ? 'Bruce Wayne' : 'Batman'}</h2><div class="abil">`;
+  for (let s = 1; s <= 8; s++) {
+    const a = ABIL[form][s], l = lvlOf(s), m = S.rolled && COMBO[s].test(c, vals);
+    const ok = m && S.inTurn && !S.attackDone;
+    h += `<div class="ab ${m && !S.attackDone ? 'match' : ''}"><div class="n">${s === 8 ? 'U' : s}</div>
+      <div><div class="t">${a.name}${s < 8 && l === 2 ? '<span class="lv">II</span>' : ''}<span class="combo">${COMBO[s].icons.map(symHtml).join('')}</span></div><div class="x">${abText(form, s, l)}</div></div>
+      <button class="btn ${ok ? 'primary' : ''}" data-a="ability" data-s="${s}" ${ok ? '' : 'disabled'}>Ausführen</button></div>`;
+  }
+  const D = DEF[form], dl = S.levels[D.key];
+  h += `<div class="ab"><div class="n">D</div><div><div class="t">${D.name}${dl === 2 ? '<span class="lv">II</span>' : ''}</div><div class="x">${D.txt[dl - 1] === 'Wie oben, aber mit 4 Würfeln.' ? D.txt[0].replace('3 Würfel', '4 Würfel') : D.txt[0]}</div></div>
+    <button class="btn" data-a="defend">Abwehren</button></div></div></div>`;
+
+  h += `<div class="panel"><h2>Hand (${S.hand.length}/6) · Deck ${S.deck.length} · Ablage ${S.discard.length}</h2>`;
+  if (!S.hand.length) h += '<p class="hint">Keine Karten auf der Hand.</p>';
+  h += '<div class="hand">' + S.hand.map(id => {
+    const cd = cardDef(id), why = blockReason(cd);
+    return `<div class="card ${why ? 'blocked' : ''}"><div class="top"><div class="nm">${cd.name}</div><div class="cost">${costText(cd)}</div></div>
+      <div class="meta">${cd.type} · ${cd.phase}${cd.form ? ' · nur ' + (cd.form === 'bruce' ? 'Bruce' : 'Batman') : ''}</div>
+      <div class="tx">${cd.text}</div>${why ? `<div class="hint">⚠ ${why}</div>` : ''}
+      <div class="row"><button class="btn primary" data-a="play" data-id="${id}" ${why ? 'disabled' : ''}>Spielen</button><button class="btn" data-a="sell" data-id="${id}">Verkaufen +1 CP</button></div></div>`;
+  }).join('') + '</div></div>';
+
+  h += `<div class="panel"><h2>Protokoll</h2><div class="log">${S.log.map(e => `<div><b>${e.t}</b>${e.m}</div>`).join('')}</div></div>`;
+  return h;
+}
+
+function renderSheet() {
+  let h = `<div class="panel"><h2>Fähigkeiten beider Formen</h2><table><tr><th>#</th><th>Kombo</th><th>Bruce Wayne</th><th>Batman</th></tr>`;
+  for (let s = 1; s <= 8; s++) {
+    const b = ABIL.bruce[s], m = ABIL.batman[s];
+    const t = (a) => `<b>${a.name}</b><br>${a.txt[0]}${a.txt[1] ? `<br><i>II: ${a.txt[1]}</i>` : ''}`;
+    h += `<tr><td>${s === 8 ? 'U' : s}</td><td>${COMBO[s].icons.map(symHtml).join('')}</td><td>${t(b)}</td><td>${t(m)}</td></tr>`;
+  }
+  h += `<tr><td>D</td><td>Verteidigung</td><td><b>Alfred</b><br>${DEF.bruce.txt[0]}<br><i>II: 4 Würfel</i></td><td><b>Counterstrike</b><br>${DEF.batman.txt[0]}<br><i>II: 4 Würfel</i></td></tr></table>
+    <p class="hint">Aktuelle Stufen: ${[1,2,3,4,5,6,7].map(s => `${s}: ${S.levels[s] === 2 ? 'II' : 'I'}`).join(' · ')} · Alfred ${S.levels.dB === 2 ? 'II' : 'I'} · Counterstrike ${S.levels.dK === 2 ? 'II' : 'I'}</p></div>`;
+  return h;
+}
+function renderDeck() {
+  const groups = ['Upgrade', 'Held', 'Allgemein'], names = { Upgrade: 'Upgrades', Held: 'Heldenkarten', Allgemein: 'Allgemeine Karten' };
+  let h = `<div class="panel"><h2>Deck – ${buildDeck().length} Karten</h2><p class="hint">Jede Karte kann statt gespielt für +1 CP verkauft werden.</p>`;
+  for (const g of groups) {
+    const cs = CARDS.filter(c => c.type === g);
+    h += `<h2 style="margin-top:14px">${names[g]} (${cs.reduce((a, c) => a + (c.count || 1), 0)})</h2><table><tr><th>Karte</th><th>Anz.</th><th>Kosten</th><th>Effekt</th></tr>`;
+    h += cs.map(c => `<tr><td><b>${c.name}</b><br><i>${c.phase}${c.form ? ' · nur ' + (c.form === 'bruce' ? 'Bruce' : 'Batman') : ''}</i></td><td>${c.count || 1}</td><td>${costText(c)}</td><td>${c.text}</td></tr>`).join('');
+    h += '</table>';
+  }
+  return h + '</div>';
+}
+function renderRules() {
+  return `<div class="panel rules"><h2>Regeln</h2>
+  <p><b>Grundwerte:</b> 50 HP, 2 CP (Limit 15), Starthand 4, Handlimit 6. Du beginnst als Bruce Wayne.</p>
+  <p><b>Würfel:</b> 1–2 ✊ Faust · 3–4 🦇 Bat · 5–6 ⚙️ Gadget.</p>
+  <p><b>Formwechsel:</b> Nach 2 eigenen Zügen wechselst du automatisch (der erste Zug zählt mit). Wechselst du mitten im Zug (I Am Batman von Bruce, Kostümwechsel), bekommt die neue Form danach 2 volle Züge. Batmans Ultimate und Night Patrol verlängern die Batman-Phase um 1 Zug.</p>
+  <p><b>Money</b> (Limit 8, mit Master Planner 10): Start mit 3, +3 bei jedem Wechsel zu Bruce. Nur Bruce erzeugt Money (Ausnahme: Verteidigung Alfred). Batman gibt es aus.</p>
+  <p><b>Smoke Bomb</b> (Limit 1): Wenn du Schaden erhältst, einsetzen und würfeln: 1 → 0 · 2–3 → 2 · 4–5 → 5 · 6 → Hälfte (aufgerundet), mindestens 5. Eine zweite Smoke Bomb verfällt.</p>
+  <p><b>Fear</b> (Limit 5, auf dem Gegner): Bevor der Gegner neu würfelt, kannst du (Bruce oder Batman) 1 Fear entfernen – ein Würfel deiner Wahl darf bei diesem Wurf nicht neu geworfen werden. Fear bleibt liegen, bis sie eingesetzt oder entfernt wird.</p>
+  <p><b>Hidden Training:</b> „Paar“ heißt: Unter den Würfeln, die keine Faust zeigen, zeigen zwei dasselbe Symbol.</p>
+  <h2 style="margin-top:14px">So benutzt du das Board</h2>
+  <ol><li><b>Zug starten</b> – Einkommen (+1 CP, 1 Karte) wird automatisch verbucht.</li>
+  <li>Karten spielen (Hauptphase), dann <b>würfeln</b> (bis zu 3 Versuche, Würfel antippen zum Halten).</li>
+  <li>Leuchtende Fähigkeit <b>ausführen</b>. Bei Schaden fragt das Board, wie viel der Gegner verhindert.</li>
+  <li><b>Zug beenden</b> – Handlimit, Wechselzähler und Formwechsel laufen automatisch.</li>
+  <li>Wirst du angegriffen: <b>Abwehren</b> – Schaden eingeben, Verteidigung würfeln, ggf. Smoke Bomb.</li></ol>
+  <p class="hint">Alles mit „am Tisch“ im Protokoll handelst du mit deinen Mitspielern direkt ab. Mit den − / + Knöpfen korrigierst du jeden Wert, ↶ macht die letzte Aktion rückgängig. Der Spielstand wird im Browser dieses Geräts gespeichert.</p>
+  <div class="row"><button class="btn" data-a="new">Neues Spiel starten</button><button class="btn" data-a="adjT">Züge bis Wechsel korrigieren</button></div></div>`;
+}
+
+function render() {
+  document.body.className = S.form;
+  const app = document.getElementById('app'), fab = document.getElementById('fab');
+  const isB = S.form === 'bruce';
+  let h = `<header class="hero" style="--heroimg:url('img/${S.form}.jpg')"><h1>${isB ? 'Bruce Wayne' : 'Batman'}</h1>
+    <div class="sub">${isB ? 'Billionaire · Wealth · Influence · Preparation' : 'The Dark Knight · Vengeance · Fear · Control'}</div>
+    <div class="turn">${S.started ? `<span class="pill">Zug ${S.turnNo}</span><span class="pill ${S.turnsLeft === 1 ? 'warn' : ''}">${S.turnsLeft === 1 ? `Nach diesem Zug: Wechsel zu ${isB ? 'Batman' : 'Bruce'}` : `Noch ${S.turnsLeft} Züge als ${isB ? 'Bruce' : 'Batman'}`}</span>` : ''}</div></header>
+    <nav class="tabs">${[['spiel', 'Spiel'], ['bogen', 'Charakter'], ['deck', 'Deck'], ['regeln', 'Regeln']].map(([k, l]) => `<button data-a="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</nav>`;
+  if (tab === 'spiel') h += S.started ? renderGame() : `<div class="panel"><h2>Willkommen</h2><p>Digitales Spielerboard für deinen Helden Bruce Wayne / Batman. Würfel, Fähigkeiten, Deck und Status werden hier verwaltet – deine Mitspieler spielen ganz normal am Tisch.</p><button class="btn primary big" data-a="new">Neues Spiel starten</button></div>`;
+  else if (tab === 'bogen') h += renderSheet();
+  else if (tab === 'deck') h += renderDeck();
+  else h += renderRules();
+  app.innerHTML = h;
+  fab.style.display = S.started ? 'flex' : 'none';
+  fab.innerHTML = `<button class="btn" data-a="undo" ${hist.length ? '' : 'disabled'}>↶</button>
+    ${S.inTurn ? '<button class="btn primary" data-a="end">⏹ Zug beenden</button>' : '<button class="btn primary" data-a="start">▶ Zug starten</button>'}
+    <button class="btn" data-a="defend">🛡 Abwehren</button>`;
+  animate = false;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || t.disabled || t.closest('.modal')) return;
+  const a = t.dataset.a;
+  switch (a) {
+    case 'tab': tab = t.dataset.t; render(); window.scrollTo(0, 0); break;
+    case 'new': act(newGame).then(() => { hist = []; tab = 'spiel'; render(); }); break;
+    case 'start': act(() => { if (S.inTurn) return false; startTurn(); }); break;
+    case 'end': act(endTurn); break;
+    case 'roll': act(roll); break;
+    case 'hold': if (S.inTurn && S.rolled && !S.attackDone && S.rollsLeft > 0) { const d = S.dice[+t.dataset.i]; d.h = !d.h; save(); render(); } break;
+    case 'ability': act(() => useAbility(+t.dataset.s)); break;
+    case 'play': act(() => playCard(t.dataset.id)); break;
+    case 'sell': act(() => sellCard(t.dataset.id)); break;
+    case 'defend': act(defend); break;
+    case 'fear': act(() => { if (!S.oppFear) return false; S.oppFear--; log('Fear eingesetzt: Gegner darf 1 gewählten Würfel nicht neu werfen'); }); break;
+    case 'adj': act(() => adjust(t.dataset.k, +t.dataset.d)); break;
+    case 'adjT': act(async () => { const v = await askNumber('Züge bis Wechsel', '<p>Wie viele eigene Züge (inkl. dem laufenden) bleiben in dieser Form?</p>', S.turnsLeft, 1, 9); S.turnsLeft = v; log(`Manuell: Züge bis Wechsel → ${v}`); }); break;
+    case 'undo': undo(); break;
+  }
+});
+render();
+</script>
+</body>
+</html>
